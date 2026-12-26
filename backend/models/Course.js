@@ -10,19 +10,21 @@ const courseSchema = new mongoose.Schema(
       maxlength: 100,
       unique: true,
     },
-
     description: {
       type: String,
       trim: true,
       maxlength: 1000,
       default: "",
     },
+    imageUrl: {
+      type: String,
+      trim: true,
+      maxlength: 2048,
+      default: "",
+    },
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true }
 );
 
 const Course = mongoose.model("Course", courseSchema);
-
 export default Course;

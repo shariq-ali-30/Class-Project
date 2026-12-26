@@ -335,13 +335,6 @@ export const resetPassword = async (req, res) => {
     const user = await User.findOne({
       email: email.trim().toLowerCase(),
     }).select("+otpHash +otpExpiresAt");
-      console.log(!user)
-      console.log(!user.isEmailVerified)
-      console.log(user.otpPurpose !== "PASSWORD_RESET")
-      console.log(!user.otpHash)
-      console.log(!user.otpExpiresAt)
-      console.log(user.otpExpiresAt.getTime() <= Date.now())
-      console.log(!verifyOTP(otp, user.otpHash))
     if (
       !user ||
       !user.isEmailVerified ||
