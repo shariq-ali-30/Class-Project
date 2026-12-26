@@ -6,7 +6,7 @@ import {
   hashOTP,
   verifyOTP,
   getOTPExpiry,
-} from "../utils/generateOTP.js";
+} from "../utils/generateOtp.js";
 
 import { generateToken } from "../utils/generateToken.js";
 
