@@ -10,18 +10,18 @@ import {
 
 import { protect } from "../middlewares/authMiddleware.js";
 
-const router = express.Router();
+const courseRoutes = express.Router();
 
 // Public routes
-router.get("/", getAllCourses);
+courseRoutes.get("/", getAllCourses);
 
-router.get("/name/:courseName", getCourseByName);
+courseRoutes.get("/name/:courseName", getCourseByName);
 
 // Protected routes
-router.post("/", protect, addCourse);
+courseRoutes.post("/", protect, addCourse);
 
-router.put("/:id", protect, updateCourse);
+courseRoutes.put("/:id", protect, updateCourse);
 
-router.delete("/:id", protect, deleteCourse);
+courseRoutes.delete("/:id", protect, deleteCourse);
 
-export default router;
+export default courseRoutes;
