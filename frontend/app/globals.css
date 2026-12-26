@@ -526,3 +526,36 @@ html, * { scrollbar-width: thin; scrollbar-color: #bdcadd #f0f4f8; }
   .hero-art:hover .hero-float-card, .hero-art:hover .hero-float-book,
   .hero-art:hover .hero-float-spark, .hero-art:hover .hero-device { transform: none; }
 }
+
+
+/* Final polish: transparent scrollbar tracks and taller desktop hero. */
+html, * {
+  scrollbar-color: #bdcadd transparent !important;
+}
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+  background: transparent !important;
+}
+*::-webkit-scrollbar-thumb {
+  border: 2px solid transparent !important;
+  background-clip: padding-box;
+}
+.course-modal,
+.auth-form-side {
+  scrollbar-color: #bdcadd transparent !important;
+}
+.course-modal::-webkit-scrollbar-track,
+.auth-form-side::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+.course-modal::-webkit-scrollbar-thumb,
+.auth-form-side::-webkit-scrollbar-thumb {
+  border-color: transparent !important;
+  background-clip: padding-box;
+}
+@media (min-width: 851px) {
+  .hero,
+  .hero-inner {
+    min-height: 356px;
+  }
+}

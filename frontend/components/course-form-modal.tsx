@@ -6,6 +6,7 @@ import { apiRequest, ApiError } from "@/lib/api";
 import { uploadCourseImage } from "@/lib/cloudinary";
 import { courseNameError, descriptionError, focusFirstInvalid } from "@/lib/validation";
 import { useAuth } from "@/context/auth-context";
+import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
 import type { Course } from "@/types";
 
 type Props = {
@@ -17,6 +18,7 @@ type Props = {
 
 export function CourseFormModal({ open, course, onClose, onSaved }: Props) {
   const { token } = useAuth();
+  useBodyScrollLock(open);
   const [courseName, setCourseName] = useState("");
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");

@@ -8,6 +8,7 @@ import { useAuth } from "@/context/auth-context";
 import { apiRequest, ApiError } from "@/lib/api";
 import { CourseCard } from "@/components/course-card";
 import { CourseFormModal } from "@/components/course-form-modal";
+import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
 import type { Course } from "@/types";
 
 export function HomeExperience() {
@@ -25,6 +26,8 @@ export function HomeExperience() {
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Course | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  useBodyScrollLock(Boolean(deleteTarget));
 
   const loadCourses = useCallback(async () => {
     setLoading(true);
