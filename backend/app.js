@@ -16,6 +16,20 @@ const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:3000")
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json({ limit: "1mb" }));
 
+app.use(async (_req, res, next) => {
+  try {
+    await connectDb();
+    next();
+  } catch (error) {
+    console.error("MongoDB Connection Error:", error);
+
+    return res.status(503).json({
+      success: false,
+      message: "Database connection failed.",
+    });
+  }
+});
+
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
 });
@@ -23,8 +37,12 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/courses", courseRoutes);
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log("Server running on port " + PORT);
-  connectDb();
-});
+if (!process.env.VERCEL) {
+  const PORT = process.env.PORT || 5000;
+
+  app.listen(PORT, () => {
+    console.log("Server running on port " + PORT);
+  });
+}
+
+export default app;

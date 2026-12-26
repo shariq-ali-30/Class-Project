@@ -118,7 +118,7 @@ export const deleteCourse = async (req, res) => {
 };
 
 // 4. GET ALL COURSES
-export const getAllCourses = async (_req, res) => {
+export const getAllCourses = async (req, res) => {
   try {
     const courses = await Course.find().sort({ createdAt: -1 });
     return res.status(200).json({ success: true, count: courses.length, courses });
