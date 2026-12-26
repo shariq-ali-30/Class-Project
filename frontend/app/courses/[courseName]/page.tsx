@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight, CalendarDays, GraduationCap, Sparkles } from "lucide-react";
 import { apiRequest, ApiError } from "@/lib/api";
 import type { Course } from "@/types";
 
@@ -37,7 +38,7 @@ export default function CourseDetailPage() {
 
   return (
     <section className="container course-detail">
-      <Link className="back-link" href="/#courses">← Back to all courses</Link>
+      <Link className="back-link" href="/#courses"><ArrowLeft size={15} /> Back to all courses</Link>
       <div className="detail-layout">
         <div className="detail-cover">
           {course.imageUrl ? <img src={course.imageUrl} alt={course.courseName + " cover"} /> : (
@@ -49,11 +50,11 @@ export default function CourseDetailPage() {
           <h1>{course.courseName}</h1>
           <p className="detail-description">{course.description || "A new opportunity to explore, practise, and grow your skills."}</p>
           <div className="detail-facts">
-            <div><span>Published</span><strong>{new Date(course.createdAt).toLocaleDateString("en", { month: "long", day: "numeric", year: "numeric" })}</strong></div>
-            <div><span>Format</span><strong>Self-paced learning</strong></div>
+            <div><span><CalendarDays size={13} /> Published</span><strong>{new Date(course.createdAt).toLocaleDateString("en", { month: "long", day: "numeric", year: "numeric" })}</strong></div>
+            <div><span><GraduationCap size={13} /> Format</span><strong>Self-paced learning</strong></div>
           </div>
-          <div className="detail-note"><span>✦</span><p>Explore the course information and connect with the contributor for the next steps in your learning journey.</p></div>
-          <Link className="primary-btn" href="/#courses">Discover more courses <span>→</span></Link>
+          <div className="detail-note"><Sparkles size={18} /><p>Explore the course information and connect with the contributor for the next steps in your learning journey.</p></div>
+          <Link className="primary-btn" href="/#courses">Discover more courses <ArrowRight size={15} /></Link>
         </div>
       </div>
     </section>

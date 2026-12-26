@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowRight, BookOpen, Pencil, Trash2 } from "lucide-react";
 import type { Course } from "@/types";
 
 type Props = {
@@ -45,11 +46,11 @@ export function CourseCard({ course, canManage = false, onEdit, onDelete }: Prop
         <h3><Link href={"/courses/" + encodeURIComponent(course.courseName)}>{course.courseName}</Link></h3>
         <p>{course.description || "A new opportunity to explore, practise, and grow your skills."}</p>
         <div className="course-card-bottom">
-          <Link className="view-course" href={"/courses/" + encodeURIComponent(course.courseName)}>View Course <span aria-hidden="true">→</span></Link>
+          <Link className="view-course" href={"/courses/" + encodeURIComponent(course.courseName)}><BookOpen size={14} /> View Course <ArrowRight size={14} /></Link>
           {canManage ? (
             <div className="course-actions">
-              <button type="button" onClick={() => onEdit?.(course)} aria-label={"Edit " + course.courseName}>Edit</button>
-              <button type="button" onClick={() => onDelete?.(course)} aria-label={"Delete " + course.courseName}>Delete</button>
+              <button type="button" onClick={() => onEdit?.(course)} aria-label={"Edit " + course.courseName}><Pencil size={13} /> Edit</button>
+              <button type="button" onClick={() => onDelete?.(course)} aria-label={"Delete " + course.courseName}><Trash2 size={13} /> Delete</button>
             </div>
           ) : null}
         </div>

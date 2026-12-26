@@ -3,17 +3,13 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { BookOpen, GraduationCap, LogOut, Menu, X, UserRound } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 
 function Brand({ footer = false }: { footer?: boolean }) {
   return (
     <Link className={footer ? "brand footer-brand" : "brand"} href="/" aria-label="CourseSpace home">
-      <svg className="brand-mark" viewBox="0 0 48 38" aria-hidden="true">
-        <path d="M1 12.2 23.7 2.6 47 12.2 24 22.1 1 12.2Z" fill="currentColor" />
-        <path d="M8.2 17.2 24 24l15.6-6.8v8.2c-8.3 7.8-22.8 7.8-31.4 0v-8.2Z" fill="currentColor" />
-        <path d="M42.8 14.1v10.3" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-        <circle cx="42.8" cy="26.5" r="2.1" fill="currentColor" />
-      </svg>
+      <GraduationCap className="brand-mark" size={34} strokeWidth={2.1} aria-hidden="true" />
       <span>CourseSpace</span>
     </Link>
   );
@@ -44,9 +40,8 @@ export function SiteHeader() {
       <div className="container nav-inner">
         <Brand />
         <nav className={menuOpen ? "nav-links nav-links-open" : "nav-links"} aria-label="Main navigation">
-          <Link className={pathname === "/" ? "nav-link active" : "nav-link"} href="/#courses" onClick={closeMenu}>Explore Courses</Link>
-          <Link className={pathname === "/my-learning" ? "nav-link active" : "nav-link"} href="/my-learning" onClick={closeMenu}>My Learning</Link>
-          <Link className="nav-link" href="/#about" onClick={closeMenu}>About</Link>
+          <Link className={pathname === "/" ? "nav-link active" : "nav-link"} href="/#courses" onClick={closeMenu}><BookOpen size={16} /> Explore Courses</Link>
+          <Link className={pathname === "/my-learning" ? "nav-link active" : "nav-link"} href="/my-learning" onClick={closeMenu}><UserRound size={16} /> My Learning</Link>
         </nav>
         <div className="nav-actions">
           {isLoading ? (
@@ -58,7 +53,7 @@ export function SiteHeader() {
                 <span className="account-name">{user.name.split(" ")[0]}</span>
               </Link>
               <button className="login-link signout-link" type="button" onClick={signOut} disabled={signingOut}>
-                {signingOut ? "Signing out..." : "Sign out"}
+                <LogOut size={15} /> {signingOut ? "Signing out..." : "Sign out"}
               </button>
             </>
           ) : (
@@ -69,7 +64,7 @@ export function SiteHeader() {
           )}
         </div>
         <button className="mobile-menu-toggle" type="button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen}>
-          <span /><span /><span />
+          {menuOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
       </div>
     </header>
@@ -78,14 +73,13 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="site-footer" id="about">
+    <footer className="site-footer">
       <div className="container footer-inner">
         <Brand footer />
         <span className="footer-divider" />
         <nav className="footer-links" aria-label="Footer navigation">
-          <Link href="/#courses">Explore Courses</Link>
-          <Link href="/my-learning">My Learning</Link>
-          <Link href="/#about">About</Link>
+          <Link href="/#courses"><BookOpen size={14} /> Explore Courses</Link>
+          <Link href="/my-learning"><UserRound size={14} /> My Learning</Link>
         </nav>
         <div className="footer-legal">
           <span>Learn something meaningful, every day.</span>

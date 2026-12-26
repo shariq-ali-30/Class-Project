@@ -42,3 +42,14 @@ export const descriptionError = (value: string): string => {
   if (value.length > 1000) return "Description cannot exceed 1000 characters.";
   return "";
 };
+
+
+export const focusFirstInvalid = (): void => {
+  if (typeof window === "undefined") return;
+  window.requestAnimationFrame(() => {
+    const firstInvalid = document.querySelector<HTMLElement>('[aria-invalid="true"]');
+    if (!firstInvalid) return;
+    firstInvalid.focus();
+    firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+};

@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { ImagePlus, Info, LoaderCircle, UploadCloud, X } from "lucide-react";
 import { apiRequest, ApiError } from "@/lib/api";
 import { uploadCourseImage } from "@/lib/cloudinary";
-import { courseNameError, descriptionError } from "@/lib/validation";
+import { courseNameError, descriptionError, focusFirstInvalid } from "@/lib/validation";
 import { useAuth } from "@/context/auth-context";
 import type { Course } from "@/types";
 
@@ -52,10 +53,12 @@ export function CourseFormModal({ open, course, onClose, onSaved }: Props) {
 
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
       setErrors((current) => ({ ...current, image: "Choose a JPG, PNG or WEBP image." }));
+      focusFirstInvalid();
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
       setErrors((current) => ({ ...current, image: "Image size must be 5 MB or smaller." }));
+      focusFirstInvalid();
       return;
     }
 
@@ -74,6 +77,7 @@ export function CourseFormModal({ open, course, onClose, onSaved }: Props) {
         ...current,
         image: error instanceof Error ? error.message : "Image upload failed.",
       }));
+      focusFirstInvalid();
     } finally {
       setUploading(false);
     }
@@ -86,9 +90,13 @@ export function CourseFormModal({ open, course, onClose, onSaved }: Props) {
       description: descriptionError(description),
       image: imageUrl ? "" : "Please upload a course image.",
     };
+    const valid = !Object.values(nextErrors).some(Boolean);
     setErrors(nextErrors);
     setNotice("");
-    if (Object.values(nextErrors).some(Boolean)) return;
+    if (!valid) {
+      focusFirstInvalid();
+      return;
+    }
     if (!token) {
       setNotice("Your session has expired. Please sign in again.");
       return;
@@ -123,10 +131,10 @@ export function CourseFormModal({ open, course, onClose, onSaved }: Props) {
             <h2 id="course-modal-title">{course ? "Edit course" : "Create a course"}</h2>
             <p>{course ? "Update the information students see in the course catalogue." : "Add a new learning opportunity to CourseSpace."}</p>
           </div>
-          <button className="icon-button" type="button" onClick={onClose} disabled={saving || uploading} aria-label="Close course form">×</button>
+          <button className="icon-button" type="button" onClick={onClose} disabled={saving || uploading} aria-label="Close course form"><X size={18} /></button>
         </div>
         <form className="course-form" onSubmit={submit} noValidate>
-          {notice ? <div className="form-notice error" role="alert">{notice}</div> : null}
+          {notice ? <div className="form-notice error" role="alert"><Info size={15} /><span>{notice}</span></div> : null}
           <div className="form-field">
             <label htmlFor="course-name">Course name</label>
             <input
@@ -139,7 +147,7 @@ export function CourseFormModal({ open, course, onClose, onSaved }: Props) {
               maxLength={100}
               aria-invalid={Boolean(errors.courseName)}
             />
-            {errors.courseName ? <span className="field-error">{errors.courseName}</span> : null}
+            {errors.courseName ? <span className="field-error"><Info size={12} aria-hidden="true" /> {errors.courseName}</span> : null}
           </div>
           <div className="form-field">
             <div className="label-row"><label htmlFor="course-description">Description</label><span>{description.length}/1000</span></div>
@@ -154,7 +162,7 @@ export function CourseFormModal({ open, course, onClose, onSaved }: Props) {
               rows={4}
               aria-invalid={Boolean(errors.description)}
             />
-            {errors.description ? <span className="field-error">{errors.description}</span> : null}
+            {errors.description ? <span className="field-error"><Info size={12} aria-hidden="true" /> {errors.description}</span> : null}
           </div>
           <div className="form-field">
             <label>Course cover image</label>
@@ -166,21 +174,21 @@ export function CourseFormModal({ open, course, onClose, onSaved }: Props) {
                     <strong>{uploading ? "Uploading image..." : imageUrl ? "Image ready" : "Preview only"}</strong>
                     <span>{uploading ? "Sending securely to Cloudinary" : "This is how the cover will appear."}</span>
                   </div>
-                  {uploading ? <span className="upload-spinner" /> : null}
+                  {uploading ? <LoaderCircle className="upload-spinner-icon" size={19} /> : null}
                 </div>
               ) : (
                 <div className="upload-empty">
-                  <span className="upload-icon">↑</span>
+                  <span className="upload-icon"><ImagePlus size={21} /></span>
                   <strong>Choose a course cover</strong>
                   <span>JPG, PNG or WEBP · up to 5 MB</span>
                 </div>
               )}
-              <label className="upload-button">
-                {previewUrl ? "Choose another image" : "Select image"}
+              <label className="upload-button" tabIndex={-1} aria-invalid={Boolean(errors.image)}>
+                <UploadCloud size={15} /> {previewUrl ? "Choose another image" : "Select image"}
                 <input type="file" accept="image/jpeg,image/png,image/webp" onChange={selectImage} />
               </label>
             </div>
-            {errors.image ? <span className="field-error">{errors.image}</span> : <span className="field-hint">Your image is uploaded directly to Cloudinary. Only its URL is saved in the course record.</span>}
+            {errors.image ? <span className="field-error"><Info size={12} aria-hidden="true" /> {errors.image}</span> : <span className="field-hint">Your image is uploaded directly to Cloudinary. Only its URL is saved in the course record.</span>}
           </div>
           <div className="modal-actions">
             <button className="secondary-btn" type="button" onClick={onClose} disabled={saving || uploading}>Cancel</button>

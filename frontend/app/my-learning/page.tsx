@@ -5,7 +5,9 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
 import { apiRequest, ApiError } from "@/lib/api";
-import { passwordError } from "@/lib/validation";
+import { passwordError, focusFirstInvalid } from "@/lib/validation";
+import { PasswordField } from "@/components/password-field";
+import { ShieldCheck, Info, CheckCircle2 } from "lucide-react";
 import type { Course } from "@/types";
 
 export default function MyLearningPage() {
@@ -43,9 +45,13 @@ export default function MyLearningPage() {
       newPassword: passwordError(newPassword),
       confirmPassword: confirmPassword === newPassword && confirmPassword ? "" : "Passwords do not match.",
     };
+    const valid = !Object.values(next).some(Boolean);
     setErrors(next);
     setNotice("");
-    if (Object.values(next).some(Boolean)) return;
+    if (!valid) {
+      focusFirstInvalid();
+      return;
+    }
     if (!token) {
       setNotice("Your session has expired. Please sign in again.");
       setTone("error");
@@ -97,7 +103,7 @@ export default function MyLearningPage() {
           <div className="profile-details">
             <div><span>Full name</span><strong>{user.name}</strong></div>
             <div><span>Email address</span><strong>{user.email}</strong></div>
-            <div><span>Email status</span><strong className={user.isEmailVerified ? "verified-status" : "pending-status"}>{user.isEmailVerified ? "✓ Verified" : "Verification pending"}</strong></div>
+            <div><span>Email status</span><strong className={user.isEmailVerified ? "verified-status" : "pending-status"}>{user.isEmailVerified ? <><CheckCircle2 size={13} /> Verified</> : "Verification pending"}</strong></div>
             <div><span>Member since</span><strong>{user.createdAt ? new Date(user.createdAt).toLocaleDateString("en", { month: "short", year: "numeric" }) : "CourseSpace member"}</strong></div>
           </div>
         </section>
@@ -111,13 +117,13 @@ export default function MyLearningPage() {
         </section>
 
         <section className="dashboard-card security-card">
-          <div className="dashboard-card-heading"><div><span className="eyebrow">KEEP YOUR ACCOUNT SAFE</span><h2>Change password</h2></div><span className="security-symbol">⌑</span></div>
+          <div className="dashboard-card-heading"><div><span className="eyebrow">KEEP YOUR ACCOUNT SAFE</span><h2>Change password</h2></div><span className="security-symbol"><ShieldCheck size={20} /></span></div>
           <p className="card-intro">Use a unique password that you do not use on other websites. You will be asked to sign in again after changing it.</p>
           <form className="password-change-form" onSubmit={submitPasswordChange} noValidate>
-            {notice ? <div className={"form-notice " + tone} role="status">{notice}</div> : null}
-            <div className="form-field"><label htmlFor="current-password">Current password</label><input id="current-password" className={errors.currentPassword ? "field-input has-error" : "field-input"} type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} aria-invalid={Boolean(errors.currentPassword)} autoComplete="current-password" />{errors.currentPassword ? <span className="field-error">{errors.currentPassword}</span> : null}</div>
-            <div className="form-field"><label htmlFor="new-password">New password</label><input id="new-password" className={errors.newPassword ? "field-input has-error" : "field-input"} type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} aria-invalid={Boolean(errors.newPassword)} autoComplete="new-password" />{errors.newPassword ? <span className="field-error">{errors.newPassword}</span> : null}</div>
-            <div className="form-field"><label htmlFor="confirm-new-password">Confirm new password</label><input id="confirm-new-password" className={errors.confirmPassword ? "field-input has-error" : "field-input"} type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} aria-invalid={Boolean(errors.confirmPassword)} autoComplete="new-password" />{errors.confirmPassword ? <span className="field-error">{errors.confirmPassword}</span> : null}</div>
+            {notice ? <div className={"form-notice " + tone} role="status"><Info size={15} /><span>{notice}</span></div> : null}
+            <PasswordField id="current-password" label="Current password" value={currentPassword} onChange={setCurrentPassword} error={errors.currentPassword} autoComplete="current-password" />
+            <PasswordField id="new-password" label="New password" value={newPassword} onChange={setNewPassword} error={errors.newPassword} autoComplete="new-password" />
+            <PasswordField id="confirm-new-password" label="Confirm new password" value={confirmPassword} onChange={setConfirmPassword} error={errors.confirmPassword} autoComplete="new-password" />
             <button className="primary-btn" type="submit" disabled={busy}>{busy ? "Updating password..." : "Update password"}</button>
           </form>
         </section>

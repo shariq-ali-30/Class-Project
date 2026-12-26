@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { ArrowLeft, Eye, EyeOff, Info } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import { apiRequest, ApiError } from "@/lib/api";
-import { emailError, nameError, otpError, passwordError, type FieldErrors } from "@/lib/validation";
+import { emailError, nameError, otpError, passwordError, focusFirstInvalid, type FieldErrors } from "@/lib/validation";
 
 function AuthFrame({ eyebrow, title, description, children, footer }: {
   eyebrow: string;
@@ -52,7 +53,7 @@ function AuthFrame({ eyebrow, title, description, children, footer }: {
       </div>
       <div className="auth-form-side">
         <div className="auth-card">
-          <Link className="auth-back-home" href="/">← Back to CourseSpace</Link>
+          <Link className="auth-back-home" href="/"><ArrowLeft size={15} /> Back to CourseSpace</Link>
           <div className="auth-heading">
             <span className="eyebrow">{eyebrow}</span>
             <h2>{title}</h2>
@@ -79,32 +80,41 @@ function Field({ id, label, value, onChange, onBlur, type = "text", placeholder,
   inputMode?: "text" | "email" | "numeric";
   maxLength?: number;
 }) {
+  const [showPassword, setShowPassword] = useState(false);
+  const isPassword = type === "password";
   return (
     <div className="form-field">
       <label htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        name={id}
-        type={type}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        onBlur={onBlur}
-        placeholder={placeholder}
-        autoComplete={autoComplete}
-        inputMode={inputMode}
-        maxLength={maxLength}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? id + "-error" : undefined}
-        className={error ? "field-input has-error" : "field-input"}
-      />
-      {error ? <span className="field-error" id={id + "-error"}>{error}</span> : null}
+      <div className={isPassword ? "field-control password-control" : "field-control"}>
+        <input
+          id={id}
+          name={id}
+          type={isPassword && showPassword ? "text" : type}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          onBlur={onBlur}
+          placeholder={placeholder}
+          autoComplete={autoComplete}
+          inputMode={inputMode}
+          maxLength={maxLength}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? id + "-error" : undefined}
+          className={error ? "field-input has-error" : "field-input"}
+        />
+        {isPassword ? (
+          <button className="password-toggle" type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>
+            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+          </button>
+        ) : null}
+      </div>
+      {error ? <span className="field-error" id={id + "-error"}><Info size={12} aria-hidden="true" /> {error}</span> : null}
     </div>
   );
 }
 
 function FormNotice({ message, tone = "error" }: { message: string; tone?: "error" | "success" }) {
   if (!message) return null;
-  return <div className={"form-notice " + tone} role="status">{message}</div>;
+  return <div className={"form-notice " + tone} role="status"><Info size={15} aria-hidden="true" /><span>{message}</span></div>;
 }
 
 export function LoginForm() {
@@ -118,8 +128,10 @@ export function LoginForm() {
 
   const validate = () => {
     const next = { email: emailError(email), password: password ? "" : "Password is required." };
+    const valid = !Object.values(next).some(Boolean);
     setErrors(next);
-    return !Object.values(next).some(Boolean);
+    if (!valid) focusFirstInvalid();
+    return valid;
   };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -172,8 +184,10 @@ export function SignupForm() {
       password: passwordError(password),
       confirmPassword: confirmPassword ? (confirmPassword === password ? "" : "Passwords do not match.") : "Please confirm your password.",
     };
+    const valid = !Object.values(next).some(Boolean);
     setErrors(next);
-    return !Object.values(next).some(Boolean);
+    if (!valid) focusFirstInvalid();
+    return valid;
   };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -238,7 +252,10 @@ export function VerifyEmailForm() {
     setEmailFieldError(eError);
     setOtpFieldError(oError);
     setNotice("");
-    if (eError || oError) return;
+    if (eError || oError) {
+      focusFirstInvalid();
+      return;
+    }
     setBusy(true);
     try {
       const response = await apiRequest<{ message?: string }>("/auth/verify-email", {
@@ -302,7 +319,10 @@ export function ForgotPasswordForm() {
     const validation = emailError(email);
     setError(validation);
     setNotice("");
-    if (validation) return;
+    if (validation) {
+      focusFirstInvalid();
+      return;
+    }
     setBusy(true);
     try {
       await apiRequest("/auth/forgot-password", {
@@ -351,9 +371,13 @@ export function ResetPasswordForm() {
       password: passwordError(password),
       confirmPassword: confirmPassword === password && confirmPassword ? "" : "Passwords do not match.",
     };
+    const valid = !Object.values(next).some(Boolean);
     setErrors(next);
     setNotice("");
-    if (Object.values(next).some(Boolean)) return;
+    if (!valid) {
+      focusFirstInvalid();
+      return;
+    }
     setBusy(true);
     try {
       const response = await apiRequest<{ message?: string }>("/auth/reset-password", {
